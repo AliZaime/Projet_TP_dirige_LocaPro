@@ -44,5 +44,21 @@
     "expérience : MongoDB, durée par palier (s)": 3.0,
     "expérience : MongoDB, seuil de doublement du p95 (ms)": 1.24,
     "expérience : MongoDB, premier palier au seuil (clients)": 16
+  },
+  "etape 3": {
+    "fiche depuis MongoDB, 16 clients, p95 (ms)": 1.824,
+    "fiche depuis le cache, 16 clients, p95 (ms)": 1.131,
+    "fiche depuis MongoDB, 16 clients, débit (par s)": 15853,
+    "fiche depuis le cache, 16 clients, débit (par s)": 25179,
+    "durée d'affichage d'un tarif périmé (s), cache de 10 s": 10.0,
+    "octets par événement dans Redis": 38,
+    "un an d'historique en mémoire (Go)": 413,
+    "expérience : tarif périmé (s), cache de 2 s": 2.07,
+    "expérience : tarif périmé (s), cache de 5 s": 5.05,
+    "expérience : tarif périmé (s), cache de 10 s": 10.05,
+    "expérience : tarif périmé (s), cache de 30 s": 31.69,
+    "historique : échantillon mesuré (événements)": 50000,
+    "historique : hypothèse de pages vues par jour": 30000000,
+    "historique : mémoire de la machine indiquée par Redis (Go)": 8
   }
 }

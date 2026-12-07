@@ -10,7 +10,7 @@ Pour chaque étape : la mesure obtenue (reprise de `results/mesures.json`), la l
 | --- | --- | --- | --- | --- |
 | 1 | PostgreSQL | 10 réservations confirmées sur 50 demandes pour 10 unités. La table large a 82,1 % de cases vides sur 18 colonnes d’attributs. Pour trois critères, les temps médians sont de 4,567 ms en table large et de 7,325 ms en EAV, avec trois jointures en EAV. | La table large réserve des colonnes à des attributs qui concernent seulement certains équipements. Dans la requête EAV, chaque critère d’attribut ajoute une jointure. | MongoDB permet de stocker chaque fiche dans un document dont les attributs varient selon le type de matériel. PostgreSQL reste utilisé pour les réservations et le stock. |
 | 2 | MongoDB | Pour 10 unités, la location naïve confirme 35 demandes et la location atomique en confirme 10. Dans le test fourni, le p95 passe de 0,618 ms avec un client à 1,999 ms avec 16 clients, pour 14 938 lectures par seconde à ce dernier palier. | Relire en boucle les mêmes fiches augmente le travail côté MongoDB et allonge la latence sous forte charge. | Redis peut servir en mémoire les fiches fréquemment relues et gérer l’expiration des paniers temporaires. MongoDB conserve le catalogue de référence. |
-| 3 | Redis | | | |
+| 3 | Redis | À 16 clients, le cache atteint 25 179 lectures/s avec un p95 de 1,131 ms, contre 15 853 lectures/s et 1,824 ms depuis MongoDB. Sur 50 000 vues, Redis utilise environ 38 octets par événement. À 30 millions de vues par jour, cela représente environ 413 Go pour un an. | Le cache peut servir un tarif périmé jusqu’à l’expiration de la fiche. La projection de l’historique dépasse largement les 8 Go de mémoire indiqués par Redis sur ce poste. | Cassandra permet de conserver l’historique sur disque et de le répartir et de le répliquer entre plusieurs nœuds. Redis reste adapté au panier, au cache et au classement. |
 | 4 | Cassandra | | | |
 | 5 | Neo4j | | | |
 | 6 | pgvector | | | |
@@ -49,6 +49,19 @@ Dans le même environnement WSL2, chaque client lit les mêmes fiches populaires
 | 32 | 9 245 | 2,387 | 9,370 |
 
 Le double du p95 de référence vaut 1,240 ms. Le premier palier testé qui l’atteint est celui de 16 clients. À 32 clients, le débit total recule et le p95 monte fortement. La capacité de servir des lectures concurrentes est saturée sur ce poste pour cette charge. Le test mesure cette saturation de bout en bout, avec les processus clients, le passage par Docker et le serveur MongoDB sur la même machine.
+
+### Étape 3 · Expiration du cache des tarifs
+
+Pour chaque durée, j’ai chargé la même fiche en cache, changé son tarif dans MongoDB puis relu la fiche à intervalles réguliers. La durée mesurée va de la mise à jour dans MongoDB à la première lecture du tarif réduit. Elle inclut donc l’attente entre deux lectures et le temps des appels aux bases.
+
+| Expiration du cache (s) | Ancien tarif visible (s) |
+| ---: | ---: |
+| 2 | 2,07 |
+| 5 | 5,05 |
+| 10 | 10,05 |
+| 30 | 31,69 |
+
+Je choisirais 5 secondes pour les tarifs. Dans cet essai, l’ancien prix est resté visible environ 5 secondes. Ce réglage laisse davantage de temps pour réutiliser une fiche qu’une expiration de 2 secondes, tout en répercutant les changements plus vite qu’avec les durées de 10 ou 30 secondes.
 
 ## Questions de l'étape 4
 
