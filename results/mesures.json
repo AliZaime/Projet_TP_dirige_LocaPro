@@ -16,5 +16,33 @@
     "expérience : EAV, 4 critère(s), résultats": 120,
     "expérience : EAV, répétitions par requête": 50,
     "conditions de mesure : mémoire accessible au moteur Docker (Gio)": 7.6
+  },
+  "etape 2": {
+    "location naïve : locations confirmées pour 10 unités": 35,
+    "location atomique : locations confirmées pour 10 unités": 10,
+    "lecture d'une fiche, 1 client, p95 (ms)": 0.618,
+    "lecture d'une fiche, 16 clients, p95 (ms)": 1.999,
+    "lecture d'une fiche, 16 clients, débit (par s)": 14938,
+    "expérience : MongoDB, 1 client(s), débit (lectures/s)": 2158,
+    "expérience : MongoDB, 1 client(s), médiane (ms)": 0.444,
+    "expérience : MongoDB, 1 client(s), p95 (ms)": 0.62,
+    "expérience : MongoDB, 2 client(s), débit (lectures/s)": 4346,
+    "expérience : MongoDB, 2 client(s), médiane (ms)": 0.451,
+    "expérience : MongoDB, 2 client(s), p95 (ms)": 0.571,
+    "expérience : MongoDB, 4 client(s), débit (lectures/s)": 7150,
+    "expérience : MongoDB, 4 client(s), médiane (ms)": 0.542,
+    "expérience : MongoDB, 4 client(s), p95 (ms)": 0.718,
+    "expérience : MongoDB, 8 client(s), débit (lectures/s)": 11281,
+    "expérience : MongoDB, 8 client(s), médiane (ms)": 0.666,
+    "expérience : MongoDB, 8 client(s), p95 (ms)": 0.983,
+    "expérience : MongoDB, 16 client(s), débit (lectures/s)": 15731,
+    "expérience : MongoDB, 16 client(s), médiane (ms)": 0.891,
+    "expérience : MongoDB, 16 client(s), p95 (ms)": 1.796,
+    "expérience : MongoDB, 32 client(s), débit (lectures/s)": 9245,
+    "expérience : MongoDB, 32 client(s), médiane (ms)": 2.387,
+    "expérience : MongoDB, 32 client(s), p95 (ms)": 9.37,
+    "expérience : MongoDB, durée par palier (s)": 3.0,
+    "expérience : MongoDB, seuil de doublement du p95 (ms)": 1.24,
+    "expérience : MongoDB, premier palier au seuil (clients)": 16
   }
 }

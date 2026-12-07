@@ -9,7 +9,7 @@ Pour chaque étape : la mesure obtenue (reprise de `results/mesures.json`), la l
 | Étape | Base | Mesure obtenue | Limite constatée | Pourquoi passer à la suivante |
 | --- | --- | --- | --- | --- |
 | 1 | PostgreSQL | 10 réservations confirmées sur 50 demandes pour 10 unités. La table large a 82,1 % de cases vides sur 18 colonnes d’attributs. Pour trois critères, les temps médians sont de 4,567 ms en table large et de 7,325 ms en EAV, avec trois jointures en EAV. | La table large réserve des colonnes à des attributs qui concernent seulement certains équipements. Dans la requête EAV, chaque critère d’attribut ajoute une jointure. | MongoDB permet de stocker chaque fiche dans un document dont les attributs varient selon le type de matériel. PostgreSQL reste utilisé pour les réservations et le stock. |
-| 2 | MongoDB | | | |
+| 2 | MongoDB | Pour 10 unités, la location naïve confirme 35 demandes et la location atomique en confirme 10. Dans le test fourni, le p95 passe de 0,618 ms avec un client à 1,999 ms avec 16 clients, pour 14 938 lectures par seconde à ce dernier palier. | Relire en boucle les mêmes fiches augmente le travail côté MongoDB et allonge la latence sous forte charge. | Redis peut servir en mémoire les fiches fréquemment relues et gérer l’expiration des paniers temporaires. MongoDB conserve le catalogue de référence. |
 | 3 | Redis | | | |
 | 4 | Cassandra | | | |
 | 5 | Neo4j | | | |
@@ -34,6 +34,21 @@ J’ai gardé le même catalogue et le même filtre de prix, puis ajouté les cr
 | 4 | Percussion | 4,685 | 120 |
 
 Le temps augmente quand on ajoute le filtre sur la tension, alors que le nombre de résultats diminue. Avec la percussion, la requête renvoie beaucoup moins d’équipements et sa médiane baisse. Chaque jointure ajoute une opération, tandis qu’un filtre plus sélectif peut réduire le nombre de lignes à traiter et à renvoyer. Le temps dépend donc aussi de la sélectivité des critères et du plan d’exécution.
+
+### Étape 2 · Lectures MongoDB sous charge
+
+Dans le même environnement WSL2, chaque client lit les mêmes fiches populaires en boucle avec son propre processus et sa propre connexion. Chaque palier dure 3 secondes.
+
+| Clients simultanés | Débit (lectures/s) | Médiane (ms) | p95 (ms) |
+| ---: | ---: | ---: | ---: |
+| 1 | 2 158 | 0,444 | 0,620 |
+| 2 | 4 346 | 0,451 | 0,571 |
+| 4 | 7 150 | 0,542 | 0,718 |
+| 8 | 11 281 | 0,666 | 0,983 |
+| 16 | 15 731 | 0,891 | 1,796 |
+| 32 | 9 245 | 2,387 | 9,370 |
+
+Le double du p95 de référence vaut 1,240 ms. Le premier palier testé qui l’atteint est celui de 16 clients. À 32 clients, le débit total recule et le p95 monte fortement. La capacité de servir des lectures concurrentes est saturée sur ce poste pour cette charge. Le test mesure cette saturation de bout en bout, avec les processus clients, le passage par Docker et le serveur MongoDB sur la même machine.
 
 ## Questions de l'étape 4
 
