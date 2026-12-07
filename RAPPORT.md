@@ -11,7 +11,7 @@ Pour chaque étape : la mesure obtenue (reprise de `results/mesures.json`), la l
 | 1 | PostgreSQL | 10 réservations confirmées sur 50 demandes pour 10 unités. La table large a 82,1 % de cases vides sur 18 colonnes d’attributs. Pour trois critères, les temps médians sont de 4,567 ms en table large et de 7,325 ms en EAV, avec trois jointures en EAV. | La table large réserve des colonnes à des attributs qui concernent seulement certains équipements. Dans la requête EAV, chaque critère d’attribut ajoute une jointure. | MongoDB permet de stocker chaque fiche dans un document dont les attributs varient selon le type de matériel. PostgreSQL reste utilisé pour les réservations et le stock. |
 | 2 | MongoDB | Pour 10 unités, la location naïve confirme 35 demandes et la location atomique en confirme 10. Dans le test fourni, le p95 passe de 0,618 ms avec un client à 1,999 ms avec 16 clients, pour 14 938 lectures par seconde à ce dernier palier. | Relire en boucle les mêmes fiches augmente le travail côté MongoDB et allonge la latence sous forte charge. | Redis peut servir en mémoire les fiches fréquemment relues et gérer l’expiration des paniers temporaires. MongoDB conserve le catalogue de référence. |
 | 3 | Redis | À 16 clients, le cache atteint 25 179 lectures/s avec un p95 de 1,131 ms, contre 15 853 lectures/s et 1,824 ms depuis MongoDB. Sur 50 000 vues, Redis utilise environ 38 octets par événement. À 30 millions de vues par jour, cela représente environ 413 Go pour un an. | Le cache peut servir un tarif périmé jusqu’à l’expiration de la fiche. La projection de l’historique dépasse largement les 8 Go de mémoire indiqués par Redis sur ce poste. | Cassandra permet de conserver l’historique sur disque et de le répartir et de le répliquer entre plusieurs nœuds. Redis reste adapté au panier, au cache et au classement. |
-| 4 | Cassandra | | | |
+| 4 | Cassandra | 2 818 écritures par seconde et 1,965 ms en médiane pour les dernières consultations d’un client. Pendant la panne, `ONE` et `QUORUM` répondent, tandis que `ALL` échoue. | La table par client sert une lecture ciblée. La recherche par équipement est refusée sans `ALLOW FILTERING` ou sans une table adaptée. | Neo4j permet de parcourir les relations entre clients et équipements pour produire des recommandations. |
 | 5 | Neo4j | | | |
 | 6 | pgvector | | | |
 | 7 | Assemblage | | | |
@@ -63,10 +63,15 @@ Pour chaque durée, j’ai chargé la même fiche en cache, changé son tarif da
 
 Je choisirais 5 secondes pour les tarifs. Dans cet essai, l’ancien prix est resté visible environ 5 secondes. Ce réglage laisse davantage de temps pour réutiliser une fiche qu’une expiration de 2 secondes, tout en répercutant les changements plus vite qu’avec les durées de 10 ou 30 secondes.
 
+### Étape 4 · Recherche par équipement dans Cassandra
+
+J’ai chargé le même flux dans une seconde table, avec `equipement_id` comme clé de partition. Pour l’équipement 7, les deux requêtes ont retrouvé la même consultation. La médiane est de **2,021 ms** avec la partition dédiée et de **37,792 ms** avec `ALLOW FILTERING` dans cette série. La table dédiée permet une lecture ciblée au prix d’une copie des événements sur disque et d’une écriture dans chaque table. Les deux tables doivent rester synchronisées.
+
 ## Questions de l'étape 4
 
-- Avec N = 3, quels couples (R, W) garantissent de relire la dernière écriture ?
-- Pourquoi `QUORUM` survit-il à la panne d'un nœud, et pas `ALL` ?
+- **Avec trois répliques**, les couples `(R, W)` qui vérifient `R + W > 3` sont `(1,3)`, `(2,2)`, `(2,3)`, `(3,1)`, `(3,2)` et `(3,3)`. Au moins une réplique ayant confirmé la dernière écriture réussie participe à la lecture. Le couple `(2,2)` permet aussi de lire et d’écrire avec deux répliques disponibles.
+- **Pendant la panne**, `QUORUM` a obtenu les deux réponses requises et `ONE` la seule réponse requise. `ALL` a échoué car il exige trois réponses.
+- **Pour recommander d’autres équipements**, une table de locations par équipement fournit les clients qui l’ont loué. Une table de locations par client donne leurs autres locations. L’application regroupe les résultats, retire l’équipement de départ et classe les autres selon le nombre de clients qui les ont loués.
 
 ## Questions de l'étape 7
 

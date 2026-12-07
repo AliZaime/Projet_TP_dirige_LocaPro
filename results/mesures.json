@@ -60,5 +60,20 @@
     "historique : échantillon mesuré (événements)": 50000,
     "historique : hypothèse de pages vues par jour": 30000000,
     "historique : mémoire de la machine indiquée par Redis (Go)": 8
+  },
+  "etape 4": {
+    "débit d'écriture (événements par seconde)": 2818,
+    "20 dernières pages d'un client (ms)": 1.021,
+    "requête hors clé avec ALLOW FILTERING (ms)": 46.984,
+    "lecture ONE, 3 nœuds en service": "répond (1.558 ms)",
+    "lecture QUORUM, 3 nœuds en service": "répond (1.689 ms)",
+    "lecture ALL, 3 nœuds en service": "répond (2.334 ms)",
+    "lecture ONE, 2 nœuds en service": "répond (3.137 ms)",
+    "lecture QUORUM, 2 nœuds en service": "répond (2.448 ms)",
+    "lecture ALL, 2 nœuds en service": "ÉCHEC (NoHostAvailable)",
+    "expérience : partition équipement, médiane (ms)": 2.021,
+    "expérience : ALLOW FILTERING, médiane (ms)": 37.792,
+    "expérience : consultations de l’équipement 7": 1,
+    "expérience : clients distincts pour l’équipement 7": 1
   }
 }
