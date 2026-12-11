@@ -75,5 +75,21 @@
     "expérience : ALLOW FILTERING, médiane (ms)": 37.792,
     "expérience : consultations de l’équipement 7": 1,
     "expérience : clients distincts pour l’équipement 7": 1
+  },
+  "etape 5": {
+    "2 sauts, Cypher (ms)": 5.98,
+    "2 sauts, SQL (ms)": 60.488,
+    "3 sauts, Cypher (ms)": 45.525,
+    "3 sauts, SQL (ms)": 1378.159,
+    "« ponceuse pour la terrasse » : équipements pour la terrasse parmi 50 trouvés par le nom": 21,
+    "équipements pour la terrasse introuvables par le nom": 337,
+    "expérience : très loué, équipement": 18180,
+    "expérience : très loué, clients distincts": 27,
+    "expérience : très loué, Cypher médiane (ms)": 5.736,
+    "expérience : très loué, SQL médiane (ms)": 56.078,
+    "expérience : peu loué, équipement": 4,
+    "expérience : peu loué, clients distincts": 1,
+    "expérience : peu loué, Cypher médiane (ms)": 5.191,
+    "expérience : peu loué, SQL médiane (ms)": 84.025
   }
 }

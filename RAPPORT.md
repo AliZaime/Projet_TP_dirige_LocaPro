@@ -12,7 +12,7 @@ Pour chaque étape : la mesure obtenue (reprise de `results/mesures.json`), la l
 | 2 | MongoDB | Pour 10 unités, la location naïve confirme 35 demandes et la location atomique en confirme 10. Dans le test fourni, le p95 passe de 0,618 ms avec un client à 1,999 ms avec 16 clients, pour 14 938 lectures par seconde à ce dernier palier. | Relire en boucle les mêmes fiches augmente le travail côté MongoDB et allonge la latence sous forte charge. | Redis peut servir en mémoire les fiches fréquemment relues et gérer l’expiration des paniers temporaires. MongoDB conserve le catalogue de référence. |
 | 3 | Redis | À 16 clients, le cache atteint 25 179 lectures/s avec un p95 de 1,131 ms, contre 15 853 lectures/s et 1,824 ms depuis MongoDB. Sur 50 000 vues, Redis utilise environ 38 octets par événement. À 30 millions de vues par jour, cela représente environ 413 Go pour un an. | Le cache peut servir un tarif périmé jusqu’à l’expiration de la fiche. La projection de l’historique dépasse largement les 8 Go de mémoire indiqués par Redis sur ce poste. | Cassandra permet de conserver l’historique sur disque et de le répartir et de le répliquer entre plusieurs nœuds. Redis reste adapté au panier, au cache et au classement. |
 | 4 | Cassandra | 2 818 écritures par seconde et 1,965 ms en médiane pour les dernières consultations d’un client. Pendant la panne, `ONE` et `QUORUM` répondent, tandis que `ALL` échoue. | La table par client sert une lecture ciblée. La recherche par équipement est refusée sans `ALLOW FILTERING` ou sans une table adaptée. | Neo4j permet de parcourir les relations entre clients et équipements pour produire des recommandations. |
-| 5 | Neo4j | | | |
+| 5 | Neo4j | À deux sauts, les médianes sont de 5,980 ms en Cypher et 60,488 ms en SQL. À trois sauts, elles sont de 45,525 ms et 1 378,159 ms. | Le graphe permet de suivre les liens de location. Le filtre sur le mot « ponceuse » laisse de côté 337 équipements adaptés à la terrasse dont le nom ne contient pas ce mot. | La recherche vectorielle permet de rapprocher les fiches de l’intention exprimée dans la requête. |
 | 6 | pgvector | | | |
 | 7 | Assemblage | | | |
 
@@ -66,6 +66,17 @@ Je choisirais 5 secondes pour les tarifs. Dans cet essai, l’ancien prix est re
 ### Étape 4 · Recherche par équipement dans Cassandra
 
 J’ai chargé le même flux dans une seconde table, avec `equipement_id` comme clé de partition. Pour l’équipement 7, les deux requêtes ont retrouvé la même consultation. La médiane est de **2,021 ms** avec la partition dédiée et de **37,792 ms** avec `ALLOW FILTERING` dans cette série. La table dédiée permet une lecture ciblée au prix d’une copie des événements sur disque et d’une écriture dans chaque table. Les deux tables doivent rester synchronisées.
+
+### Étape 5 · Popularité et temps de recommandation
+
+J’ai classé les équipements selon le nombre de clients distincts qui les ont loués. Pour le cas peu loué, j’ai retenu un équipement pour lequel la requête produit des recommandations. Les deux requêtes à deux sauts donnent les mêmes classements et les mêmes comptages pour les deux équipements.
+
+| Équipement | Clients distincts | Médiane Cypher (ms) | Médiane SQL (ms) |
+| ---: | ---: | ---: | ---: |
+| 18 180 | 27 | 5,736 | 56,078 |
+| 4 | 1 | 5,191 | 84,025 |
+
+Cypher est plus rapide dans les deux cas. Sur ces équipements, le plus loué prend légèrement plus de temps en Cypher et moins de temps en SQL. Le nombre de clients du premier équipement ne suffit donc pas à prévoir le temps total. Le nombre d’autres locations à parcourir et le plan de jointure comptent aussi.
 
 ## Questions de l'étape 4
 
