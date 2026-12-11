@@ -59,7 +59,8 @@
     "expérience : tarif périmé (s), cache de 30 s": 31.69,
     "historique : échantillon mesuré (événements)": 50000,
     "historique : hypothèse de pages vues par jour": 30000000,
-    "historique : mémoire de la machine indiquée par Redis (Go)": 8
+    "historique : mémoire de la machine indiquée par Redis (Go)": 8,
+    "TTL du panier après ajout (s)": 1800
   },
   "etape 4": {
     "débit d'écriture (événements par seconde)": 2818,
