@@ -13,7 +13,7 @@ Pour chaque étape : la mesure obtenue (reprise de `results/mesures.json`), la l
 | 3 | Redis | À 16 clients, le cache atteint 25 179 lectures/s avec un p95 de 1,131 ms, contre 15 853 lectures/s et 1,824 ms depuis MongoDB. Sur 50 000 vues, Redis utilise environ 38 octets par événement. À 30 millions de vues par jour, cela représente environ 413 Go pour un an. | Le cache peut servir un tarif périmé jusqu’à l’expiration de la fiche. La projection de l’historique dépasse largement les 8 Go de mémoire indiqués par Redis sur ce poste. | Cassandra permet de conserver l’historique sur disque et de le répartir et de le répliquer entre plusieurs nœuds. Redis reste adapté au panier, au cache et au classement. |
 | 4 | Cassandra | 2 818 écritures par seconde et 1,965 ms en médiane pour les dernières consultations d’un client. Pendant la panne, `ONE` et `QUORUM` répondent, tandis que `ALL` échoue. | La table par client sert une lecture ciblée. La recherche par équipement est refusée sans `ALLOW FILTERING` ou sans une table adaptée. | Neo4j permet de parcourir les relations entre clients et équipements pour produire des recommandations. |
 | 5 | Neo4j | À deux sauts, les médianes sont de 5,980 ms en Cypher et 60,488 ms en SQL. À trois sauts, elles sont de 45,525 ms et 1 378,159 ms. | Le graphe permet de suivre les liens de location. Le filtre sur le mot « ponceuse » laisse de côté 337 équipements adaptés à la terrasse dont le nom ne contient pas ce mot. | La recherche vectorielle permet de rapprocher les fiches de l’intention exprimée dans la requête. |
-| 6 | pgvector | | | |
+| 6 | pgvector | Le meilleur rappel@10 mesuré est de 0,833 avec `ef_search = 320`. Sur les requêtes d’intention du jeu fourni, le MRR passe de 0,62 par mots à 0,77 par sens et 0,88 en fusion. | HNSW peut manquer des voisins. Une référence exacte est surtout un identifiant à retrouver par égalité. | On conserve les recherches par mots et par sens, puis on combine les classements. L’assemblage doit ensuite maintenir les données dérivées lors d’une location. |
 | 7 | Assemblage | | | |
 
 **Conditions de mesure** (machine, mémoire donnée à Docker, nombre de clients simultanés, autres programmes ouverts) :
@@ -77,6 +77,18 @@ J’ai classé les équipements selon le nombre de clients distincts qui les ont
 | 4 | 1 | 5,191 | 84,025 |
 
 Cypher est plus rapide dans les deux cas. Sur ces équipements, le plus loué prend légèrement plus de temps en Cypher et moins de temps en SQL. Le nombre de clients du premier équipement ne suffit donc pas à prévoir le temps total. Le nombre d’autres locations à parcourir et le plan de jointure comptent aussi.
+
+### Étape 6 · Trois requêtes personnelles
+
+J’ai encodé les requêtes avec le même modèle que les fiches du TP. Le notebook donne les cinq premières fiches de chaque méthode, dans la limite des résultats disponibles.
+
+| Requête | Mots, pertinents | Sens, pertinents | Fusion, pertinents |
+| --- | ---: | ---: | ---: |
+| « visseuse » | 5 | 0 | 3 |
+| « nettoyer des dalles extérieures encrassées » | 0 | 0 | 0 |
+| « NF-508 » | 1 | 0 | 1 |
+
+Pour « visseuse », les mots ramènent notamment la Visseuse Tellam RK-674. Le sens propose surtout des débroussailleuses et la fusion mélange les deux listes. Pour les dalles, les mots ne renvoient aucune fiche et le sens comme la fusion proposent surtout des aspirateurs eau et poussière. J’ai considéré comme pertinents les équipements de nettoyage portant le thème terrasse. Dans cet exemple précis, aucune méthode n’en retrouve dans les premiers résultats, même si la fusion obtient le meilleur MRR sur le jeu d’intentions fourni. La référence NF-508 est retrouvée en tête par les mots et par la fusion.
 
 ## Questions de l'étape 4
 

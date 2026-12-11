@@ -91,5 +91,233 @@
     "expérience : peu loué, clients distincts": 1,
     "expérience : peu loué, Cypher médiane (ms)": 5.191,
     "expérience : peu loué, SQL médiane (ms)": 84.025
+  },
+  "etape 6": {
+    "ef_search choisi": 320,
+    "rappel@10 à ce réglage": 0.833,
+    "MRR · mots · mots-clés": 1.0,
+    "MRR · mots · intention": 0.62,
+    "MRR · mots · référence": 1.0,
+    "MRR · sens · mots-clés": 0.5,
+    "MRR · sens · intention": 0.77,
+    "MRR · sens · référence": 0.04,
+    "MRR · fusion · mots-clés": 1.0,
+    "MRR · fusion · intention": 0.88,
+    "MRR · fusion · référence": 0.88,
+    "expérience : visseuse · mots · top 5": [
+      [
+        36,
+        "Visseuse Tellam RK-674",
+        true
+      ],
+      [
+        65,
+        "Visseuse Vexa PG-906",
+        true
+      ],
+      [
+        115,
+        "Visseuse Tellam CZ-183",
+        true
+      ],
+      [
+        182,
+        "Visseuse Mastik XF-200",
+        true
+      ],
+      [
+        196,
+        "Visseuse Gardi XA-474",
+        true
+      ]
+    ],
+    "expérience : visseuse · mots · résultats pertinents": 5,
+    "expérience : visseuse · mots · rang du premier pertinent": 1,
+    "expérience : visseuse · sens · top 5": [
+      [
+        14533,
+        "Débroussailleuse Ostra JJ-597",
+        false
+      ],
+      [
+        13258,
+        "Débroussailleuse Selvo LL-776",
+        false
+      ],
+      [
+        3078,
+        "Débroussailleuse Pragon MB-597",
+        false
+      ],
+      [
+        9905,
+        "Débroussailleuse Selvo FK-682",
+        false
+      ],
+      [
+        9579,
+        "Débroussailleuse Selvo ZE-563",
+        false
+      ]
+    ],
+    "expérience : visseuse · sens · résultats pertinents": 0,
+    "expérience : visseuse · sens · rang du premier pertinent": null,
+    "expérience : visseuse · fusion · top 5": [
+      [
+        36,
+        "Visseuse Tellam RK-674",
+        true
+      ],
+      [
+        14533,
+        "Débroussailleuse Ostra JJ-597",
+        false
+      ],
+      [
+        65,
+        "Visseuse Vexa PG-906",
+        true
+      ],
+      [
+        13258,
+        "Débroussailleuse Selvo LL-776",
+        false
+      ],
+      [
+        115,
+        "Visseuse Tellam CZ-183",
+        true
+      ]
+    ],
+    "expérience : visseuse · fusion · résultats pertinents": 3,
+    "expérience : visseuse · fusion · rang du premier pertinent": 1,
+    "expérience : nettoyer des dalles extérieures encrassées · mots · top 5": [],
+    "expérience : nettoyer des dalles extérieures encrassées · mots · résultats pertinents": 0,
+    "expérience : nettoyer des dalles extérieures encrassées · mots · rang du premier pertinent": null,
+    "expérience : nettoyer des dalles extérieures encrassées · sens · top 5": [
+      [
+        949,
+        "Aspirateur eau et poussière Gardi DV-783",
+        false
+      ],
+      [
+        2377,
+        "Aspirateur eau et poussière Mastik ED-587",
+        false
+      ],
+      [
+        14279,
+        "Aspirateur eau et poussière Gardi VD-676",
+        false
+      ],
+      [
+        5965,
+        "Aspirateur eau et poussière Selvo AJ-293",
+        false
+      ],
+      [
+        8952,
+        "Aspirateur eau et poussière Gardi SR-468",
+        false
+      ]
+    ],
+    "expérience : nettoyer des dalles extérieures encrassées · sens · résultats pertinents": 0,
+    "expérience : nettoyer des dalles extérieures encrassées · sens · rang du premier pertinent": null,
+    "expérience : nettoyer des dalles extérieures encrassées · fusion · top 5": [
+      [
+        949,
+        "Aspirateur eau et poussière Gardi DV-783",
+        false
+      ],
+      [
+        2377,
+        "Aspirateur eau et poussière Mastik ED-587",
+        false
+      ],
+      [
+        14279,
+        "Aspirateur eau et poussière Gardi VD-676",
+        false
+      ],
+      [
+        5965,
+        "Aspirateur eau et poussière Selvo AJ-293",
+        false
+      ],
+      [
+        8952,
+        "Aspirateur eau et poussière Gardi SR-468",
+        false
+      ]
+    ],
+    "expérience : nettoyer des dalles extérieures encrassées · fusion · résultats pertinents": 0,
+    "expérience : nettoyer des dalles extérieures encrassées · fusion · rang du premier pertinent": null,
+    "expérience : NF-508 · mots · top 5": [
+      [
+        1,
+        "Ponceuse Brivio NF-508",
+        true
+      ]
+    ],
+    "expérience : NF-508 · mots · résultats pertinents": 1,
+    "expérience : NF-508 · mots · rang du premier pertinent": 1,
+    "expérience : NF-508 · sens · top 5": [
+      [
+        6486,
+        "Bétonnière Mastik NF-639",
+        false
+      ],
+      [
+        5401,
+        "Mini-pelle Tellam NF-439",
+        false
+      ],
+      [
+        11294,
+        "Marteau-piqueur Pragon NB-749",
+        false
+      ],
+      [
+        9776,
+        "Débroussailleuse Pragon VN-686",
+        false
+      ],
+      [
+        18188,
+        "Ponceuse Pragon NA-662",
+        false
+      ]
+    ],
+    "expérience : NF-508 · sens · résultats pertinents": 0,
+    "expérience : NF-508 · sens · rang du premier pertinent": null,
+    "expérience : NF-508 · fusion · top 5": [
+      [
+        1,
+        "Ponceuse Brivio NF-508",
+        true
+      ],
+      [
+        6486,
+        "Bétonnière Mastik NF-639",
+        false
+      ],
+      [
+        5401,
+        "Mini-pelle Tellam NF-439",
+        false
+      ],
+      [
+        11294,
+        "Marteau-piqueur Pragon NB-749",
+        false
+      ],
+      [
+        9776,
+        "Débroussailleuse Pragon VN-686",
+        false
+      ]
+    ],
+    "expérience : NF-508 · fusion · résultats pertinents": 1,
+    "expérience : NF-508 · fusion · rang du premier pertinent": 1
   }
 }
