@@ -14,7 +14,7 @@ Pour chaque étape : la mesure obtenue (reprise de `results/mesures.json`), la l
 | 4 | Cassandra | 2 818 écritures par seconde et 1,965 ms en médiane pour les dernières consultations d’un client. Pendant la panne, `ONE` et `QUORUM` répondent, tandis que `ALL` échoue. | La table par client sert une lecture ciblée. La recherche par équipement est refusée sans `ALLOW FILTERING` ou sans une table adaptée. | Neo4j permet de parcourir les relations entre clients et équipements pour produire des recommandations. |
 | 5 | Neo4j | À deux sauts, les médianes sont de 5,980 ms en Cypher et 60,488 ms en SQL. À trois sauts, elles sont de 45,525 ms et 1 378,159 ms. | Le graphe permet de suivre les liens de location. Le filtre sur le mot « ponceuse » laisse de côté 337 équipements adaptés à la terrasse dont le nom ne contient pas ce mot. | La recherche vectorielle permet de rapprocher les fiches de l’intention exprimée dans la requête. |
 | 6 | pgvector | Le meilleur rappel@10 mesuré est de 0,833 avec `ef_search = 320`. Sur les requêtes d’intention du jeu fourni, le MRR passe de 0,62 par mots à 0,77 par sens et 0,88 en fusion. | HNSW peut manquer des voisins. Une référence exacte est surtout un identifiant à retrouver par égalité. | On conserve les recherches par mots et par sens, puis on combine les classements. L’assemblage doit ensuite maintenir les données dérivées lors d’une location. |
-| 7 | Assemblage | | | |
+| 7 | Assemblage | La location directe prend 72,566 ms en médiane et la location avec boîte d’envoi 62,138 ms dans cet essai. Après la panne, la version fiable revient à zéro désaccord. | La réservation peut être validée avant que les autres bases soient à jour. | PostgreSQL fait foi pour le stock et les réservations. La boîte d’envoi permet de remettre les données dérivées à jour. |
 
 **Conditions de mesure** (machine, mémoire donnée à Docker, nombre de clients simultanés, autres programmes ouverts) :
 
@@ -90,6 +90,16 @@ J’ai encodé les requêtes avec le même modèle que les fiches du TP. Le note
 
 Pour « visseuse », les mots ramènent notamment la Visseuse Tellam RK-674. Le sens propose surtout des débroussailleuses et la fusion mélange les deux listes. Pour les dalles, les mots ne renvoient aucune fiche et le sens comme la fusion proposent surtout des aspirateurs eau et poussière. J’ai considéré comme pertinents les équipements de nettoyage portant le thème terrasse. Dans cet exemple précis, aucune méthode n’en retrouve dans les premiers résultats, même si la fusion obtient le meilleur MRR sur le jeu d’intentions fourni. La référence NF-508 est retrouvée en tête par les mots et par la fusion.
 
+### Étape 7 · Retard de propagation pendant une panne
+
+| Locations pendant la panne | Événements en attente | Rattrapage (ms) |
+| ---: | ---: | ---: |
+| 3 | 3 | 133,9 |
+| 7 | 7 | 347,2 |
+| 15 | 15 | 599,8 |
+
+Plus la panne dure en nombre de locations, plus la file d’attente grandit. Le temps de rattrapage augmente dans ces essais. Après chaque panne, le contrôle confirme que les quatre bases concordent de nouveau.
+
 ## Questions de l'étape 4
 
 - **Avec trois répliques**, les couples `(R, W)` qui vérifient `R + W > 3` sont `(1,3)`, `(2,2)`, `(2,3)`, `(3,1)`, `(3,2)` et `(3,3)`. Au moins une réplique ayant confirmé la dernière écriture réussie participe à la lecture. Le couple `(2,2)` permet aussi de lire et d’écrire avec deux répliques disponibles.
@@ -98,10 +108,10 @@ Pour « visseuse », les mots ramènent notamment la Visseuse Tellam RK-674. Le 
 
 ## Questions de l'étape 7
 
-- Pourquoi PostgreSQL passe-t-il en premier, et pourquoi l'événement est-il écrit dans la même transaction que la réservation ?
-- Pendant la panne du graphe, que voit le client avec la location directe, et avec la location fiable ? Combien de désaccords restent dans chaque cas ?
-- Qu'est-ce qui rend chaque effet de `propager()` rejouable ? Que se passerait-il sans cela ?
-- Que garantit la boîte d'envoi, et que ne garantit-elle pas ? Pourquoi ne pas faire une seule transaction sur les quatre bases ?
+- **Source de vérité.** PostgreSQL valide ensemble le stock, la réservation, ses lignes et l’événement. Chaque réservation confirmée possède ainsi une trace durable à propager.
+- **Ce que voit le client.** La version directe affiche 7 erreurs sur 20 alors que les réservations ont été validées. Il reste 24 désaccords. Avec la boîte d’envoi, le client reçoit sa confirmation. Le contrôle compte 36 désaccords avant rattrapage et zéro après. Le rejeu des 7 événements en attente prend 326,9 ms dans l’essai de vérification.
+- **Rejeu.** Effacer une clé de cache est répétable. Un script Redis associe chaque incrément à une marque par réservation et équipement. Cassandra réécrit la même ligne avec sa clé primaire et les mêmes valeurs. `MERGE` retrouve la relation Neo4j identifiée par la réservation et sa source. Un incrément ou une création de relation sans protection pourraient être appliqués deux fois.
+- **Garantie et délai.** Après rétablissement des bases et rejeu réussi, les données dérivées convergent. Une recommandation peut ignorer une location pendant toute la panne, puis jusqu’au traitement de son événement. Ce délai varie. Les quatre moteurs n’offrent pas de transaction distribuée commune dans ce montage. Une validation à deux phases nécessiterait le support de chaque participant et pourrait bloquer la réservation pendant la panne.
 
 ## Architecture finale
 
@@ -109,12 +119,14 @@ Une ligne par donnée de LocaPro.
 
 | Donnée | Base | Copies | Niveau de garantie | Mesure qui justifie ce choix |
 | --- | --- | --- | --- | --- |
-| Réservations et parc | | | | |
-| Catalogue des équipements | | | | |
-| Panier | | | | |
-| Cache des fiches, équipements les plus loués | | | | |
-| Historique de navigation | | | | |
-| Recommandations | | | | |
-| Recherche (mots et sens) | | | | |
+| Réservations et parc | PostgreSQL | Historique des locations dans Cassandra et relations dans Neo4j | Transaction atomique et décrément conditionnel | 10 réservations confirmées sur 50 demandes pour 10 unités. |
+| Catalogue des équipements | MongoDB | Cache Redis et données indexées pour la recherche dans PostgreSQL | Mise à jour atomique par document | La table large a 82,1 % de cases d’attributs vides. |
+| Panier | Redis | Aucune copie dans le parcours testé | Incrément atomique et expiration après inactivité | Le test du panier confirme le cumul des quantités et l’expiration configurée à 30 minutes. |
+| Cache des fiches, équipements les plus loués | Redis | Fiches dérivées du catalogue et scores dérivés des locations validées | Cache temporaire et scores cohérents après propagation | Le p95 des fiches à 16 clients est de 1,131 ms avec le cache. |
+| Historique de navigation | Cassandra | Trois répliques à l’étape 4 et seconde table pour la recherche par équipement | Niveau de cohérence réglable. `QUORUM` tient avec deux répliques actives. | 2 818 événements écrits par seconde. Recherche ciblée par équipement en 2,021 ms. |
+| Recommandations | Neo4j | Relations dérivées des réservations PostgreSQL | Mise à jour à terme par la boîte d’envoi | À trois sauts, 45,525 ms en Cypher contre 1 378,159 ms en SQL. |
+| Recherche (mots et sens) | PostgreSQL avec pgvector | Index textuel, références et vecteurs dérivés des fiches | Correspondance exacte des références et recherche approchée avec HNSW | Rappel@10 de 0,833 avec le réglage choisi. Sur les intentions du jeu fourni, MRR de 0,88 en fusion. |
 
 **Ce qui casserait d'abord avec cent fois plus d'utilisateurs, et pourquoi :**
+
+Je surveillerais en premier les lectures répétées du catalogue et la file de la boîte d’envoi. Le test MongoDB montre déjà un recul du débit au dernier palier et une forte hausse de la latence. La projection de l’historique dans Redis dépasse la mémoire disponible. Le cache aide pour les fiches les plus demandées et Cassandra conserve l’historique sur disque. Un test dédié serait nécessaire pour mesurer la saturation de la prise de réservation et le retard de propagation sous cette charge.

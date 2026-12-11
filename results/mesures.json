@@ -319,5 +319,22 @@
     ],
     "expérience : NF-508 · fusion · résultats pertinents": 1,
     "expérience : NF-508 · fusion · rang du premier pertinent": 1
+  },
+  "etape 7": {
+    "location directe sur quatre bases, 2 articles (ms)": 72.566,
+    "location directe, panne du graphe : locations vues en erreur (sur 20)": 7,
+    "location directe, panne du graphe : incohérences restantes": 24,
+    "location fiable, panne du graphe : locations vues en erreur (sur 20)": 0,
+    "location fiable : événements en attente à la fin de la panne": 7,
+    "location fiable : incohérences avant rattrapage": 36,
+    "location fiable : incohérences après rattrapage": 0,
+    "rattrapage des événements en attente (ms)": 326.9,
+    "location fiable sur quatre bases, 2 articles (ms)": 62.138,
+    "expérience : panne de 3 locations, événements en attente": 3,
+    "expérience : panne de 3 locations, rattrapage (ms)": 133.9,
+    "expérience : panne de 7 locations, événements en attente": 7,
+    "expérience : panne de 7 locations, rattrapage (ms)": 347.2,
+    "expérience : panne de 15 locations, événements en attente": 15,
+    "expérience : panne de 15 locations, rattrapage (ms)": 599.8
   }
 }
